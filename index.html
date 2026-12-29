@@ -102,6 +102,11 @@
     .pill-topup { background: #d1fae5; color: #065f46; }
     .row-actions { display: inline-flex; gap: 6px; }
     .hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+    .archive-list { display: grid; gap: 8px; }
+    .archive-item {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fafafa;
+    }
     .toast {
       position: fixed; right: 18px; bottom: 18px; background: #111827; color: #fff;
       padding: 10px 14px; border-radius: 10px; font-size: 0.88rem; opacity: 0;
@@ -124,7 +129,7 @@
   <div class="container">
     <header>
       <div>
-        <h1>籃球練球場地費分攤記帳本｜第 2 賽季</h1>
+        <h1 id="pageTitle">籃球練球場地費分攤記帳本｜第 2 賽季</h1>
         <div class="subtitle" id="rosterSubtitle">15 人名單均分扣款、零打扣抵、補繳調整、LINE 對帳單輸出與收支紀錄管理</div>
       </div>
       <div class="actions">
@@ -133,6 +138,7 @@
         <button type="button" class="btn-outline admin-only" id="btnCopyLineShare">複製 LINE 分享文</button>
         <button type="button" class="btn-primary admin-only" id="btnAddMember">新增成員</button>
         <button type="button" class="btn-outline admin-only" id="btnRenameRoster">批次改名</button>
+        <button type="button" class="btn-danger admin-only" id="btnSettleSeason">季結算</button>
         <button type="button" class="btn-outline admin-only" id="btnChangePass">變更密碼</button>
         <button type="button" class="btn-outline" id="btnCopyLine">複製 LINE 對帳單</button>
         <button type="button" class="btn-outline admin-only" id="btnExportJson">匯出 JSON</button>
@@ -178,7 +184,7 @@
             </div>
           </div>
           <div class="actions" style="margin-bottom:8px;">
-            <button type="button" class="btn-outline btn-sm" id="btnSelectAll" data-select-all-label>全選 15 人</button>
+            <button type="button" class="btn-outline btn-sm" id="btnSelectAll">全選 15 人</button>
             <button type="button" class="btn-outline btn-sm" id="btnClearAll">全不選</button>
             <span class="hint" id="splitPreview" style="margin:0;">已選 0 人</span>
           </div>
@@ -217,7 +223,7 @@
       </div>
     </section>
 
-    <section class="card">
+    <section class="card" style="margin-bottom:16px;">
       <h2>收支紀錄明細</h2>
       <div class="table-wrap">
         <table>
@@ -226,7 +232,44 @@
         </table>
       </div>
     </section>
+
+    <section class="card admin-only-block" id="archiveSection">
+      <h2>歷史賽季封存</h2>
+      <div class="archive-list" id="archiveList">
+        <div class="hint" style="margin:0;">尚無歷史賽季封存紀錄</div>
+      </div>
+    </section>
   </div>
+
+  <dialog id="settleDialog">
+    <form method="dialog" id="settleForm">
+      <div class="dialog-body">
+        <h2 style="margin-bottom:12px;">季結算並進入下一季</h2>
+        <div class="form-row">
+          <div>
+            <label for="nextSeasonName">下一季名稱</label>
+            <input type="text" id="nextSeasonName" required />
+          </div>
+          <div>
+            <label for="settleBalanceMode">餘額處理方式</label>
+            <select id="settleBalanceMode">
+              <option value="carry">保留餘額帶入下一季</option>
+              <option value="zero">結清歸零（新季從 $0 開始）</option>
+            </select>
+          </div>
+        </div>
+        <label class="check-item" style="margin-bottom:8px;">
+          <input type="checkbox" id="settleDownloadJson" checked />
+          <span>結算前自動下載本季 JSON 備份</span>
+        </label>
+        <p class="hint">結算後會封存本季快照（含餘額與交易明細）、清空當季交易明細，並自動更新網頁 Title、主標題與 LINE 對帳單賽季名稱。</p>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn-outline" id="btnCancelSettle">取消</button>
+        <button type="submit" class="btn-danger">確認結算</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="addMemberDialog">
     <form method="dialog" id="addMemberForm">
@@ -322,7 +365,7 @@
       try {
         const raw = localStorage.getItem(ROSTER_KEY);
         if (!raw) {
-          return { season: "第 2 賽季", members: DEFAULT_MEMBERS.map((m) => ({ ...m })), transactions: [] };
+          return { season: "第 2 賽季", members: DEFAULT_MEMBERS.map((m) => ({ ...m })), transactions: [], archives: [] };
         }
         const parsed = JSON.parse(raw);
         const members = Array.isArray(parsed.members) && parsed.members.length
@@ -335,10 +378,11 @@
         return {
           season: parsed.season || "第 2 賽季",
           members,
-          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+          archives: Array.isArray(parsed.archives) ? parsed.archives : []
         };
       } catch (_) {
-        return { season: "第 2 賽季", members: DEFAULT_MEMBERS.map((m) => ({ ...m })), transactions: [] };
+        return { season: "第 2 賽季", members: DEFAULT_MEMBERS.map((m) => ({ ...m })), transactions: [], archives: [] };
       }
     }
 
@@ -360,6 +404,29 @@
       el.classList.add("show");
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function syncSeasonUI() {
+      const titleText = `籃球練球場地費分攤記帳本｜${state.season}`;
+      document.title = titleText;
+      $("pageTitle").textContent = titleText;
+    }
+
+    function suggestNextSeasonName(currentSeason) {
+      const match = String(currentSeason || "").match(/(\d+)/);
+      if (!match) return `${currentSeason || "本季"}（續）`;
+      const nextNum = Number(match[1]) + 1;
+      return String(currentSeason).replace(match[1], String(nextNum));
+    }
+
+    function downloadJsonSnapshot(snapshot, filename) {
+      const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function nextMemberId() {
@@ -479,12 +546,37 @@
       }).join("");
     }
 
+    function renderArchives() {
+      const list = $("archiveList");
+      const archives = Array.isArray(state.archives) ? state.archives : [];
+      if (!archives.length) {
+        list.innerHTML = `<div class="hint" style="margin:0;">尚無歷史賽季封存紀錄</div>`;
+        return;
+      }
+      list.innerHTML = archives.map((a) => {
+        const totalBal = formatMoney(a.totalBalance || 0);
+        const txCount = Array.isArray(a.transactions) ? a.transactions.length : 0;
+        const modeText = a.balanceMode === "zero" ? "結清歸零" : "保留餘額";
+        return `
+          <div class="archive-item">
+            <div>
+              <strong>${a.season}</strong>
+              <span class="hint" style="margin-left:8px;">結算日 ${a.settledAt || ""} · ${modeText} · ${txCount} 筆紀錄 · 公積金 ${totalBal}</span>
+            </div>
+            <button type="button" class="btn-outline btn-sm" data-export-archive="${a.id}">下載快照 JSON</button>
+          </div>
+        `;
+      }).join("");
+    }
+
     function renderAll() {
+      syncSeasonUI();
       syncRosterCountsUI();
       renderKPIs();
       renderTopupMembers();
       renderMemberTable();
       renderTxTable();
+      renderArchives();
     }
 
     function buildLineStatement() {
@@ -508,6 +600,62 @@
     const today = new Date().toISOString().slice(0, 10);
     $("splitDate").value = today;
     $("topupDate").value = today;
+
+    $("btnSettleSeason").addEventListener("click", () => {
+      if (!isAdmin) return;
+      $("nextSeasonName").value = suggestNextSeasonName(state.season);
+      $("settleBalanceMode").value = "carry";
+      $("settleDownloadJson").checked = true;
+      $("settleDialog").showModal();
+    });
+    $("btnCancelSettle").addEventListener("click", () => $("settleDialog").close());
+    $("settleForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const nextSeason = $("nextSeasonName").value.trim();
+      if (!nextSeason) { showToast("請輸入下一季名稱"); return; }
+      const mode = $("settleBalanceMode").value;
+      const shouldDownload = $("settleDownloadJson").checked;
+      const settledAt = new Date().toISOString().slice(0, 10);
+      const totalBalance = state.members.reduce((s, m) => s + (Number(m.balance) || 0), 0);
+
+      const snapshot = {
+        id: `arc_${Date.now()}`,
+        season: state.season,
+        settledAt,
+        balanceMode: mode,
+        totalBalance,
+        members: state.members.map((m) => ({ ...m })),
+        transactions: state.transactions.map((t) => ({ ...t }))
+      };
+
+      if (shouldDownload) {
+        downloadJsonSnapshot(snapshot, `court-fee-${state.season.replace(/\s+/g, "")}-封存.json`);
+      }
+
+      state.archives = [snapshot, ...(Array.isArray(state.archives) ? state.archives : [])];
+      state.season = nextSeason;
+      state.transactions = [];
+      if (mode === "zero") {
+        state.members = state.members.map((m) => ({ ...m, balance: 0 }));
+      }
+
+      saveState();
+      renderRosterPicker();
+      renderAll();
+      $("settleDialog").close();
+      showToast(`已完成「${snapshot.season}」結算，已進入「${state.season}」`);
+    });
+
+    $("archiveList").addEventListener("click", (e) => {
+      if (!isAdmin) return;
+      const btn = e.target.closest("button[data-export-archive]");
+      if (!btn) return;
+      const arc = (state.archives || []).find((a) => a.id === btn.dataset.exportArchive);
+      if (!arc) return;
+      downloadJsonSnapshot(arc, `court-fee-${String(arc.season || "archive").replace(/\s+/g, "")}-封存.json`);
+      showToast("已下載封存快照 JSON");
+    });
 
     function openAddMemberDialog() {
       if (!isAdmin) return;
@@ -617,11 +765,8 @@
 
     $("btnExportJson").addEventListener("click", () => {
       if (!isAdmin) return;
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = `court-fee-${state.season.replace(/\s+/g, "")}.json`; a.click();
-      URL.revokeObjectURL(url); showToast("已匯出 JSON");
+      downloadJsonSnapshot(state, `court-fee-${state.season.replace(/\s+/g, "")}.json`);
+      showToast("已匯出 JSON");
     });
 
     $("btnImportJson").addEventListener("click", () => { if (isAdmin) $("importFileInput").click(); });
@@ -631,7 +776,12 @@
       try {
         const data = JSON.parse(await file.text());
         if (!Array.isArray(data.members) || !Array.isArray(data.transactions)) throw new Error();
-        state = { season: data.season || "第 2 賽季", members: data.members, transactions: data.transactions };
+        state = {
+          season: data.season || "第 2 賽季",
+          members: data.members,
+          transactions: data.transactions,
+          archives: Array.isArray(data.archives) ? data.archives : (state.archives || [])
+        };
         saveState(); renderRosterPicker(); renderAll(); showToast("已匯入 JSON 資料");
       } catch (_) { showToast("匯入失敗，請確認 JSON 格式"); }
       finally { e.target.value = ""; }
