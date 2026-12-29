@@ -250,11 +250,23 @@
     const DEFAULT_PASS = "AWAIFORM2";
     const SHARE_BASE_URL = "https://linlun20010105.github.io/awaiform-court-fee/";
 
-    const DEFAULT_MEMBERS = Array.from({ length: 15 }, (_, i) => ({
-      id: `m${String(i + 1).padStart(2, "0")}`,
-      name: `成員 ${String(i + 1).padStart(2, "0")}`,
-      balance: 0
-    }));
+    const DEFAULT_MEMBERS = [
+      { id: "m01", name: "吳權恩", balance: 0 },
+      { id: "m02", name: "莊志泓", balance: 0 },
+      { id: "m03", name: "涂堂洋", balance: 0 },
+      { id: "m04", name: "翁嘉宏", balance: 0 },
+      { id: "m05", name: "Xu丞", balance: 0 },
+      { id: "m06", name: "許哲銳", balance: 0 },
+      { id: "m07", name: "王誠恩", balance: 0 },
+      { id: "m08", name: "子傑", balance: 0 },
+      { id: "m09", name: "張君毅", balance: 0 },
+      { id: "m10", name: "Payton Kuo", balance: 0 },
+      { id: "m11", name: "陳韋諠", balance: 0 },
+      { id: "m12", name: "林旭崙", balance: 0 },
+      { id: "m13", name: "Ethan🪂", balance: 0 },
+      { id: "m14", name: "花花", balance: 0 },
+      { id: "m15", name: "華", balance: 0 }
+    ];
 
     const $ = (id) => document.getElementById(id);
 
@@ -268,7 +280,7 @@
         const members = Array.isArray(parsed.members) && parsed.members.length
           ? parsed.members.map((m, i) => ({
               id: m.id || `m${String(i + 1).padStart(2, "0")}`,
-              name: m.name || `成員 ${String(i + 1).padStart(2, "0")}`,
+              name: m.name || DEFAULT_MEMBERS[i]?.name || `成員 ${String(i + 1).padStart(2, "0")}`,
               balance: Number(m.balance) || 0
             }))
           : DEFAULT_MEMBERS.map((m) => ({ ...m }));
