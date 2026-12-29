@@ -169,8 +169,8 @@
 
     .admin-only { display: none !important; }
     body.is-admin .admin-only { display: initial !important; }
-    body.is-admin .admin-only-flex { display: flex !important; }
-    .admin-only-flex { display: none !important; }
+    body.is-admin .admin-only-inline { display: inline-flex !important; }
+    .admin-only-inline { display: none !important; }
 
     .roster-table {
       width: 100%;
@@ -257,6 +257,7 @@
     .tx-item:last-child { border-bottom: none; }
     .tx-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
     .tx-meta { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+    .tx-actions { margin-top: 6px; gap: 6px; flex-wrap: wrap; }
 
     .modal-backdrop {
       position: fixed;
@@ -328,7 +329,7 @@
 
   <div class="admin-banner" id="adminBanner">
     <div class="admin-banner-inner">
-      <div><strong>工程模式已啟用</strong>：可進行扣款、補繳、名單管理、賽季結算與密碼變更。</div>
+      <div><strong>工程模式已啟用</strong>：可進行扣款、補繳、編輯／刪除收支紀錄、名單管理與賽季結算。</div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn-ghost" id="btnChangePass">變更密碼</button>
         <button type="button" class="btn-danger" id="btnLockAdmin">鎖定檢視模式</button>
@@ -467,6 +468,35 @@
       <div class="modal-actions">
         <button type="button" class="btn-ghost" id="btnAuthCancel">取消</button>
         <button type="button" class="btn-orange" id="btnAuthSubmit">確認</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 編輯收支紀錄 Modal -->
+  <div class="modal-backdrop" id="editTxModal">
+    <div class="modal" style="max-width:460px;">
+      <h3>編輯收支紀錄</h3>
+      <input type="hidden" id="editTxId" />
+      <div class="form-grid">
+        <div>
+          <label for="editTxDate">日期</label>
+          <input type="date" id="editTxDate" />
+        </div>
+        <div id="editTxAmountWrap">
+          <label for="editTxAmount">補繳 / 調整金額</label>
+          <input type="number" id="editTxAmount" step="1" />
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <label for="editTxSummary">明細 / 備註</label>
+        <textarea id="editTxSummary" rows="3"></textarea>
+      </div>
+      <div class="calc-box" id="editTxHint" style="display:none;">
+        此筆為均分扣款紀錄；修改僅更新日期與說明，不會自動回推每位成員餘額。
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="btnEditTxCancel">取消</button>
+        <button type="button" class="btn-orange" id="btnEditTxSave">儲存修改</button>
       </div>
     </div>
   </div>
@@ -736,6 +766,10 @@
               <span>${t.type === "split" ? "-" + fmtMoney(t.memberChargedTotal) : fmtMoney(t.amount)}</span>
             </div>
             <div class="tx-meta">${escapeHtml(t.summary || "")}</div>
+            <div class="tx-actions admin-only-inline">
+              <button type="button" class="btn-ghost" style="padding:3px 9px; font-size:0.78rem;" data-tx-action="edit" data-id="${t.id}">編輯</button>
+              <button type="button" class="btn-danger" style="padding:3px 9px; font-size:0.78rem;" data-tx-action="delete" data-id="${t.id}">刪除</button>
+            </div>
           </div>
         `).join("");
       }
@@ -786,6 +820,19 @@
       $("nextBalanceMode").value = "zero";
       $("customBalanceWrap").style.display = "none";
       $("settleModal").classList.add("open");
+    }
+
+    function openEditTxModal(id) {
+      const t = state.transactions.find(x => x.id === id);
+      if (!t) return;
+      $("editTxId").value = t.id;
+      $("editTxDate").value = t.date || new Date().toISOString().slice(0, 10);
+      $("editTxSummary").value = t.summary || "";
+      const isTopup = t.type === "topup";
+      $("editTxAmountWrap").style.display = isTopup ? "block" : "none";
+      $("editTxHint").style.display = isTopup ? "none" : "block";
+      if (isTopup) $("editTxAmount").value = Number(t.amount) || 0;
+      $("editTxModal").classList.add("open");
     }
 
     // 事件綁定
@@ -914,6 +961,7 @@
       state.transactions.push({
         id: "tx_" + Date.now(),
         type: "topup",
+        memberId: m.id,
         date: new Date().toISOString().slice(0, 10),
         amount: amt,
         summary: `${m.name} ${amt > 0 ? "補繳" : "調整"} ${fmtMoney(amt)}${note ? "｜" + note : ""}`
@@ -923,6 +971,54 @@
       saveState();
       render();
       showToast("已更新餘額");
+    });
+
+    $("txList").addEventListener("click", (e) => {
+      if (!isAdmin) return;
+      const btn = e.target.closest("button[data-tx-action]");
+      if (!btn) return;
+      const { txAction, id } = btn.dataset;
+      if (txAction === "edit") {
+        openEditTxModal(id);
+      } else if (txAction === "delete") {
+        const idx = state.transactions.findIndex(t => t.id === id);
+        if (idx === -1) return;
+        const target = state.transactions[idx];
+        const msg = target.type === "topup"
+          ? "確定刪除此筆補繳／調整紀錄？（不會自動回推成員餘額）"
+          : "確定刪除此筆均分扣款紀錄？（不會自動回推成員餘額）";
+        if (!confirm(msg)) return;
+        state.transactions.splice(idx, 1);
+        saveState();
+        render();
+        showToast("已刪除收支紀錄");
+      }
+    });
+
+    $("btnEditTxCancel").addEventListener("click", () => $("editTxModal").classList.remove("open"));
+    $("btnEditTxSave").addEventListener("click", () => {
+      if (!isAdmin) return;
+      const id = $("editTxId").value;
+      const t = state.transactions.find(x => x.id === id);
+      if (!t) return;
+      t.date = $("editTxDate").value || t.date;
+      t.summary = $("editTxSummary").value.trim();
+      if (t.type === "topup") {
+        const nextAmt = Number($("editTxAmount").value);
+        if (!Number.isNaN(nextAmt)) {
+          const prevAmt = Number(t.amount) || 0;
+          const diff = nextAmt - prevAmt;
+          if (diff !== 0 && t.memberId) {
+            const m = state.members.find(x => x.id === t.memberId);
+            if (m) m.balance = (Number(m.balance) || 0) + diff;
+          }
+          t.amount = nextAmt;
+        }
+      }
+      saveState();
+      $("editTxModal").classList.remove("open");
+      render();
+      showToast("已更新收支紀錄");
     });
 
     $("btnAddMember").addEventListener("click", () => {
