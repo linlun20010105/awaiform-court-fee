@@ -6,25 +6,22 @@
   <title>籃球練球場地費分攤記帳本｜第 2 賽季</title>
   <style>
     :root {
-      --navy: #0f2342;
-      --navy-2: #183663;
-      --orange: #f97316;
-      --orange-dark: #ea580c;
-      --bg: #f3f6fb;
+      --bg: #f4f6f9;
       --card: #ffffff;
-      --text: #111827;
+      --text: #1f2937;
       --muted: #6b7280;
-      --border: #e5e7eb;
-      --ok: #15803d;
-      --ok-bg: #dcfce7;
-      --warn: #b45309;
-      --warn-bg: #fef3c7;
+      --line: #e5e7eb;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --success: #047857;
       --danger: #b91c1c;
-      --danger-bg: #fee2e2;
-      --radius: 14px;
+      --warn: #b45309;
+      --soft: #eff6ff;
+      --radius: 12px;
     }
 
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
@@ -33,542 +30,489 @@
       line-height: 1.5;
     }
 
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: linear-gradient(135deg, var(--navy), var(--navy-2));
-      color: #fff;
-      padding: 14px 18px;
-      box-shadow: 0 4px 18px rgba(15, 35, 66, 0.18);
-    }
-    .topbar-inner {
+    .container {
       max-width: 1120px;
       margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    header {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
-      gap: 12px;
-    }
-    .brand h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 12px;
+      margin-bottom: 18px;
     }
-    .season-pill {
-      background: var(--orange);
-      color: #fff;
-      font-size: 0.78rem;
-      padding: 2px 10px;
-      border-radius: 999px;
+
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
       font-weight: 700;
     }
-    .brand small {
-      color: rgba(255,255,255,0.8);
-      font-size: 0.82rem;
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 2px;
     }
 
     .actions {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      position: relative;
-      z-index: 60;
-    }
-    button {
-      font: inherit;
-      cursor: pointer;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      padding: 8px 13px;
-      font-weight: 600;
-      font-size: 0.88rem;
-      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
-    }
-    button:active { transform: scale(0.98); }
-    .btn-light { background: #fff; color: var(--navy); }
-    .btn-orange { background: var(--orange); color: #fff; }
-    .btn-orange:hover { background: var(--orange-dark); }
-    .btn-outline {
-      background: rgba(255,255,255,0.12);
-      color: #fff;
-      border-color: rgba(255,255,255,0.28);
-    }
-    .btn-ghost { background: #f3f4f6; color: var(--text); border-color: var(--border); }
-    .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
-    .btn-ok { background: var(--ok-bg); color: var(--ok); border-color: #bbf7d0; }
-
-    .admin-banner {
-      background: #fff7ed;
-      border-bottom: 1px solid #fed7aa;
-      color: #9a3412;
-      padding: 9px 18px;
-      font-size: 0.88rem;
-      display: none;
-    }
-    .admin-banner.active { display: block; }
-    .admin-banner-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
     }
 
-    .container {
-      max-width: 1120px;
-      margin: 18px auto 48px;
-      padding: 0 16px;
-      display: grid;
-      gap: 16px;
+    button, select, input, textarea {
+      font: inherit;
     }
 
-    .kpis {
+    button {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: 0.15s ease;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--line);
+    }
+    .btn-outline:hover:not(:disabled) { background: #f9fafb; }
+
+    .btn-danger {
+      background: #fff;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    .btn-danger:hover:not(:disabled) { background: #fef2f2; }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .badge-viewer { background: #f3f4f6; color: #374151; }
+    .badge-admin { background: #dcfce7; color: #065f46; }
+
+    .admin-only { display: none; }
+    body.is-admin .admin-only { display: inline-flex; }
+    body.is-admin .admin-only-block { display: block; }
+    .admin-only-block { display: none; }
+
+    .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px;
-    }
-    .kpi {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-    }
-    .kpi .label { font-size: 0.8rem; color: var(--muted); }
-    .kpi .val { font-size: 1.45rem; font-weight: 800; color: var(--navy); margin-top: 2px; }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 16px;
-    }
-    @media (max-width: 920px) {
-      .grid-2 { grid-template-columns: 1fr; }
+      margin-bottom: 18px;
     }
 
     .card {
       background: var(--card);
-      border: 1px solid var(--border);
+      border: 1px solid var(--line);
       border-radius: var(--radius);
       padding: 16px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
     }
-    .card h2 {
+
+    .kpi-label { font-size: 0.84rem; color: var(--muted); }
+    .kpi-value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    h2 {
       margin: 0 0 12px;
-      font-size: 1.02rem;
-      color: var(--navy);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .admin-only { display: none !important; }
-    body.is-admin .admin-only { display: initial !important; }
-    body.is-admin .admin-only-inline { display: inline-flex !important; }
-    .admin-only-inline { display: none !important; }
-
-    .roster-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.92rem;
-    }
-    .roster-table th, .roster-table td {
-      padding: 9px 8px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: middle;
-    }
-    .roster-table th { color: var(--muted); font-size: 0.8rem; font-weight: 700; }
-    .num { text-align: right; font-variant-numeric: tabular-nums; }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 1.08rem;
       font-weight: 700;
     }
-    .badge-ok { background: var(--ok-bg); color: var(--ok); }
-    .badge-warn { background: var(--warn-bg); color: var(--warn); }
-    .badge-danger { background: var(--danger-bg); color: var(--danger); }
-    .badge-muted { background: #f3f4f6; color: #6b7280; }
 
-    .form-grid {
+    .form-row {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 10px;
+      margin-bottom: 10px;
     }
-    @media (max-width: 560px) {
-      .form-grid { grid-template-columns: 1fr; }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 4px;
     }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+
     input, select, textarea {
       width: 100%;
-      padding: 9px 10px;
-      border: 1px solid #d1d5db;
-      border-radius: 9px;
-      font: inherit;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
       background: #fff;
+      color: var(--text);
     }
-    .chip-list {
-      display: flex;
-      flex-wrap: wrap;
+
+    .roster-picker {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
       gap: 6px;
-      margin: 8px 0 12px;
-    }
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid #d1d5db;
-      background: #f9fafb;
-      font-size: 0.84rem;
-      cursor: pointer;
-      user-select: none;
-    }
-    .chip input { width: auto; margin: 0; }
-    .chip.checked {
-      background: #fff7ed;
-      border-color: var(--orange);
-      color: var(--navy);
-      font-weight: 700;
-    }
-
-    .calc-box {
-      background: #f8fafc;
-      border: 1px dashed #cbd5e1;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.86rem;
-      margin: 10px 0;
-    }
-
-    .tx-item {
-      border-bottom: 1px solid var(--border);
-      padding: 10px 0;
-      font-size: 0.88rem;
-    }
-    .tx-item:last-child { border-bottom: none; }
-    .tx-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
-    .tx-meta { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
-    .tx-actions { margin-top: 6px; gap: 6px; flex-wrap: wrap; }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 200;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 680px;
-      max-height: 88vh;
+      max-height: 220px;
       overflow: auto;
-      background: #fff;
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fafafa;
+      margin-bottom: 10px;
     }
-    .modal h3 { margin: 0 0 12px; color: var(--navy); }
-    .modal-actions {
+
+    .check-item {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 14px;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 5px 8px;
+      cursor: pointer;
+    }
+    .check-item input { width: auto; margin: 0; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f9fafb;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .pos { color: var(--success); font-weight: 600; }
+    .neg { color: var(--danger); font-weight: 600; }
+    .zero { color: var(--muted); }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .pill-split { background: #dbeafe; color: #1e40af; }
+    .pill-topup { background: #d1fae5; color: #065f46; }
+
+    .row-actions {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
     }
 
     .toast {
       position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--navy);
+      right: 18px;
+      bottom: 18px;
+      background: #111827;
       color: #fff;
-      padding: 10px 16px;
-      border-radius: 999px;
+      padding: 10px 14px;
+      border-radius: 10px;
       font-size: 0.88rem;
       opacity: 0;
+      transform: translateY(8px);
       pointer-events: none;
-      transition: all 0.2s ease;
-      z-index: 300;
+      transition: 0.2s ease;
+      z-index: 999;
     }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    dialog {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0;
+      max-width: 480px;
+      width: calc(100% - 24px);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.2);
+    }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+    .dialog-body { padding: 18px; }
+    .dialog-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 18px;
+      background: #f9fafb;
+      border-top: 1px solid var(--line);
+    }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <h1>
-          🏀 籃球練球場地費分攤記帳本
-          <span class="season-pill" id="seasonBadge">第 2 賽季</span>
-        </h1>
-        <small id="modeSubtitle">球友檢視模式（唯讀）</small>
+  <div class="container">
+    <header>
+      <div>
+        <h1>籃球練球場地費分攤記帳本｜第 2 賽季</h1>
+        <div class="subtitle">15 人名單均分扣款、補繳調整、LINE 對帳單輸出與收支紀錄管理</div>
       </div>
       <div class="actions">
-        <button type="button" class="btn-light" id="btnCopyLine">複製 LINE 對帳單</button>
+        <span id="modeBadge" class="badge badge-viewer">檢視模式（唯讀）</span>
+        <button type="button" class="btn-outline" id="btnToggleAdmin">解鎖工程模式</button>
+        <button type="button" class="btn-outline admin-only" id="btnCopyLineShare">複製 LINE 分享文</button>
+        <button type="button" class="btn-outline admin-only" id="btnChangePass">變更密碼</button>
+        <button type="button" class="btn-outline" id="btnCopyLine">複製 LINE 對帳單</button>
         <button type="button" class="btn-outline admin-only" id="btnExportJson">匯出 JSON</button>
         <button type="button" class="btn-outline admin-only" id="btnImportJson">匯入 JSON</button>
-        <button type="button" class="btn-orange admin-only" id="btnSettleSeason">賽季結算</button>
-        <button type="button" class="btn-orange" id="btnAuthToggle">工程模式</button>
+        <input type="file" id="importFileInput" accept="application/json" hidden />
       </div>
-    </div>
-  </header>
+    </header>
 
-  <div class="admin-banner" id="adminBanner">
-    <div class="admin-banner-inner">
-      <div><strong>工程模式已啟用</strong>：可進行扣款、補繳、編輯／刪除收支紀錄、名單管理與賽季結算。</div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn-ghost" id="btnChangePass">變更密碼</button>
-        <button type="button" class="btn-danger" id="btnLockAdmin">鎖定檢視模式</button>
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">公積金總餘額</div>
+        <div class="kpi-value" id="kpiTotalBalance">$0</div>
+        <div class="kpi-sub">15 位成員餘額加總</div>
       </div>
-    </div>
-  </div>
-
-  <main class="container">
-    <section class="kpis">
-      <div class="kpi"><div class="label">目前賽季</div><div class="val" id="kpiSeason">第 2 賽季</div></div>
-      <div class="kpi"><div class="label">啟用成員數</div><div class="val" id="kpiActiveCount">15 人</div></div>
-      <div class="kpi"><div class="label">公積金總餘額</div><div class="val" id="kpiTotalBalance">$0</div></div>
-      <div class="kpi"><div class="label">已記錄場次</div><div class="val" id="kpiSessionCount">0 場</div></div>
+      <div class="card">
+        <div class="kpi-label">累計扣款總額</div>
+        <div class="kpi-value" id="kpiTotalSplit">$0</div>
+        <div class="kpi-sub" id="kpiSplitCount">0 筆場地扣款</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">累計補繳 / 調整</div>
+        <div class="kpi-value" id="kpiTotalTopup">$0</div>
+        <div class="kpi-sub" id="kpiTopupCount">0 筆補繳調整</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">欠費人數</div>
+        <div class="kpi-value" id="kpiDebtCount">0 人</div>
+        <div class="kpi-sub" id="kpiDebtAmount">待補齊 $0</div>
+      </div>
     </section>
 
-    <section class="grid-2">
-      <div class="card">
-        <h2>
-          <span>成員餘額表</span>
-          <span class="badge badge-muted" id="rosterHint">第 2 賽季起算 $0</span>
-        </h2>
-        <div style="overflow-x:auto;">
-          <table class="roster-table">
-            <thead>
-              <tr>
-                <th>成員</th>
-                <th class="num">餘額</th>
-                <th>狀態</th>
-                <th class="admin-only">管理</th>
-              </tr>
-            </thead>
-            <tbody id="rosterBody"></tbody>
-          </table>
-        </div>
-
-        <div class="admin-only" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
-          <strong style="font-size:0.9rem; color:var(--navy);">新增成員至名單</strong>
-          <div style="display:flex; gap:8px; margin-top:8px;">
-            <input type="text" id="newMemberName" placeholder="輸入球友名稱" />
-            <button type="button" class="btn-orange" id="btnAddMember">新增</button>
+    <div class="grid-2 admin-only-block">
+      <section class="card">
+        <h2>新增場地費均分扣款</h2>
+        <form id="splitForm">
+          <div class="form-row">
+            <div>
+              <label for="splitDate">日期</label>
+              <input type="date" id="splitDate" required />
+            </div>
+            <div>
+              <label for="splitAmount">場地總金額（元）</label>
+              <input type="number" id="splitAmount" min="1" step="1" placeholder="例如 2400" required />
+            </div>
           </div>
-        </div>
-      </div>
-
-      <div style="display:grid; gap:16px;">
-        <div class="card admin-only">
-          <h2><span>記帳 / 均分扣款</span></h2>
-          <div class="form-grid">
+          <div class="form-row">
             <div>
-              <label for="txDate">日期</label>
-              <input type="date" id="txDate" />
+              <label for="splitTitle">場次說明</label>
+              <input type="text" id="splitTitle" placeholder="例如：第 2 賽季第 1 週練球" required />
             </div>
             <div>
-              <label for="courtFee">場地總費用 (T)</label>
-              <input type="number" id="courtFee" min="0" step="1" placeholder="例如 2000" />
-            </div>
-            <div>
-              <label for="guestCount">臨時外來人數 (N_ext)</label>
-              <input type="number" id="guestCount" min="0" step="1" value="0" />
-            </div>
-            <div>
-              <label for="roundMode">進位方式</label>
-              <select id="roundMode">
-                <option value="ceil10">無條件進位至 10 元</option>
-                <option value="ceil1">無條件進位至 1 元</option>
-                <option value="round1">四捨五入至 1 元</option>
+              <label for="splitMode">分攤方式</label>
+              <select id="splitMode">
+                <option value="floor">無條件捨去（尾數留公積金）</option>
+                <option value="round">四捨五入</option>
+                <option value="ceil">無條件進位</option>
               </select>
             </div>
           </div>
-
-          <div style="margin-top:10px;">
-            <label>勾選當日出席成員（15 人名單）</label>
-            <div class="chip-list" id="attendeeChips"></div>
-            <div style="display:flex; gap:8px; margin-bottom:8px;">
-              <button type="button" class="btn-ghost" id="btnSelectAll">全選啟用成員</button>
-              <button type="button" class="btn-ghost" id="btnClearAll">取消全選</button>
-            </div>
+          <div class="actions" style="margin-bottom: 8px;">
+            <button type="button" class="btn-outline btn-sm" id="btnSelectAll">全選 15 人</button>
+            <button type="button" class="btn-outline btn-sm" id="btnClearAll">全不選</button>
+            <span class="hint" id="splitPreview" style="margin: 0;">已選 0 人</span>
           </div>
+          <div class="roster-picker" id="rosterPicker"></div>
+          <button type="submit" class="btn-primary">記錄均分扣款</button>
+        </form>
+      </section>
 
-          <div class="calc-box" id="calcPreview">
-            請輸入場地總費用與勾選出席成員以試算均分。
-          </div>
-
-          <div style="margin-bottom:10px;">
-            <label for="txNote">備註（選填）</label>
-            <input type="text" id="txNote" placeholder="例如：第 2 賽季第 1 場、外來 1 人現場收 $200" />
-          </div>
-
-          <button type="button" class="btn-orange" style="width:100%;" id="btnChargeSplit">確認均分扣款</button>
-        </div>
-
-        <div class="card admin-only">
-          <h2><span>成員補繳 / 調整</span></h2>
-          <div class="form-grid">
+      <section class="card">
+        <h2>成員補繳 / 餘額調整</h2>
+        <form id="topupForm">
+          <div class="form-row">
             <div>
-              <label for="topupMember">選擇成員</label>
-              <select id="topupMember"></select>
+              <label for="topupDate">日期</label>
+              <input type="date" id="topupDate" required />
             </div>
             <div>
-              <label for="topupAmount">金額（正數補繳、負數調整）</label>
-              <input type="number" id="topupAmount" step="1" placeholder="例如 1000" />
+              <label for="topupMember">成員</label>
+              <select id="topupMember" required></select>
             </div>
           </div>
-          <div style="margin-top:8px;">
-            <label for="topupNote">備註</label>
-            <input type="text" id="topupNote" placeholder="例如：第 2 賽季補繳" />
+          <div class="form-row">
+            <div>
+              <label for="topupAmount">金額（可填負數沖銷）</label>
+              <input type="number" id="topupAmount" step="1" placeholder="例如 1000 或 -200" required />
+            </div>
+            <div>
+              <label for="topupNote">備註</label>
+              <input type="text" id="topupNote" placeholder="例如：轉帳補繳 / 沖銷誤記" />
+            </div>
           </div>
-          <button type="button" class="btn-ok" style="width:100%; margin-top:10px;" id="btnTopup">儲存補繳 / 調整</button>
-        </div>
-
-        <div class="card">
-          <h2><span>收支紀錄</span></h2>
-          <div id="txList"></div>
-        </div>
-
-        <div class="card">
-          <h2><span>歷史賽季封存</span></h2>
-          <div id="archiveList"></div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- 解鎖 / 改密碼 Modal -->
-  <div class="modal-backdrop" id="authModal">
-    <div class="modal" style="max-width:400px;">
-      <h3 id="authTitle">工程模式驗證</h3>
-      <div>
-        <label for="authInput">密碼</label>
-        <input type="password" id="authInput" autocomplete="off" />
-      </div>
-      <div id="authConfirmWrap" style="display:none; margin-top:10px;">
-        <label for="authConfirm">再次確認密碼</label>
-        <input type="password" id="authConfirm" autocomplete="off" />
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn-ghost" id="btnAuthCancel">取消</button>
-        <button type="button" class="btn-orange" id="btnAuthSubmit">確認</button>
-      </div>
+          <button type="submit" class="btn-primary">記錄補繳 / 調整</button>
+          <p class="hint">
+            提醒：刪除收支紀錄時<strong>不會自動回推餘額</strong>，若需修正帳面，請使用負數補繳／調整做反向沖銷。
+          </p>
+        </form>
+      </section>
     </div>
-  </div>
 
-  <!-- 編輯收支紀錄 Modal -->
-  <div class="modal-backdrop" id="editTxModal">
-    <div class="modal" style="max-width:460px;">
-      <h3>編輯收支紀錄</h3>
-      <input type="hidden" id="editTxId" />
-      <div class="form-grid">
-        <div>
-          <label for="editTxDate">日期</label>
-          <input type="date" id="editTxDate" />
-        </div>
-        <div id="editTxAmountWrap">
-          <label for="editTxAmount">補繳 / 調整金額</label>
-          <input type="number" id="editTxAmount" step="1" />
-        </div>
-      </div>
-      <div style="margin-top:10px;">
-        <label for="editTxSummary">明細 / 備註</label>
-        <textarea id="editTxSummary" rows="3"></textarea>
-      </div>
-      <div class="calc-box" id="editTxHint" style="display:none;">
-        此筆為均分扣款紀錄；修改僅更新日期與說明，不會自動回推每位成員餘額。
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn-ghost" id="btnEditTxCancel">取消</button>
-        <button type="button" class="btn-orange" id="btnEditTxSave">儲存修改</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 賽季結算 Modal -->
-  <div class="modal-backdrop" id="settleModal">
-    <div class="modal">
-      <h3>賽季結算與進入下一賽季</h3>
-      <div id="settleSummary" class="calc-box"></div>
-      <div style="overflow-x:auto; max-height:240px; border:1px solid var(--border); border-radius:10px;">
-        <table class="roster-table">
+    <section class="card" style="margin-bottom: 16px;">
+      <h2>成員餘額表（15 人）</h2>
+      <div class="table-wrap">
+        <table>
           <thead>
             <tr>
+              <th>#</th>
               <th>成員</th>
-              <th class="num">結算餘額</th>
-              <th>建議處理</th>
+              <th class="num">目前餘額</th>
+              <th>狀態</th>
             </tr>
           </thead>
-          <tbody id="settleBody"></tbody>
+          <tbody id="memberTableBody"></tbody>
         </table>
       </div>
-      <div class="form-grid" style="margin-top:12px;">
-        <div>
-          <label for="nextSeasonName">下一賽季名稱</label>
-          <input type="text" id="nextSeasonName" value="第 3 賽季" />
-        </div>
-        <div>
-          <label for="nextBalanceMode">下一賽季起始餘額</label>
-          <select id="nextBalanceMode">
-            <option value="zero">全部歸零（$0）</option>
-            <option value="carry">結轉本季餘額</option>
-            <option value="custom">自訂起始金額</option>
-          </select>
-        </div>
+    </section>
+
+    <section class="card">
+      <h2>收支紀錄明細</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th>類型</th>
+              <th>說明 / 對象</th>
+              <th class="num">金額</th>
+              <th class="admin-only">操作</th>
+            </tr>
+          </thead>
+          <tbody id="txTableBody"></tbody>
+        </table>
       </div>
-      <div id="customBalanceWrap" style="display:none; margin-top:10px;">
-        <label for="customStartBalance">自訂起始金額</label>
-        <input type="number" id="customStartBalance" value="0" step="1" />
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn-ghost" id="btnCopySettleLine">複製結算 LINE 文案</button>
-        <button type="button" class="btn-ghost" id="btnSettleCancel">取消</button>
-        <button type="button" class="btn-orange" id="btnConfirmSettle">封存並進入下一賽季</button>
-      </div>
-    </div>
+    </section>
   </div>
 
-  <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" />
+  <dialog id="editDialog">
+    <form method="dialog" id="editForm">
+      <div class="dialog-body">
+        <h2 style="margin-bottom: 12px;">編輯收支紀錄</h2>
+        <input type="hidden" id="editTxId" />
+        <div class="form-row">
+          <div>
+            <label for="editDate">日期</label>
+            <input type="date" id="editDate" required />
+          </div>
+          <div>
+            <label for="editAmount">金額</label>
+            <input type="number" id="editAmount" step="1" required />
+          </div>
+        </div>
+        <div style="margin-bottom: 8px;">
+          <label for="editTitle">說明 / 備註</label>
+          <input type="text" id="editTitle" required />
+        </div>
+        <p class="hint">注意：編輯紀錄僅更新明細文字與金額，不會自動重算成員餘額。</p>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn-outline" id="btnCancelEdit">取消</button>
+        <button type="submit" class="btn-primary">儲存修改</button>
+      </div>
+    </form>
+  </dialog>
+
   <div class="toast" id="toast"></div>
 
   <script>
     const ROSTER_KEY = "basketball_court_fee_split_roster_v10";
     const AUTH_KEY = "basketball_court_fee_auth_v8";
     const DEFAULT_PASS = "AWAIFORM2";
+    const SHARE_BASE_URL = "https://linlun20010105.github.io/awaiform-court-fee/";
 
-    const INITIAL_NAMES = [
-      "吳權恩", "莊志泓", "涂堂洋", "翁嘉宏", "Xu丞",
-      "許哲銳", "王誠恩", "子傑", "張君毅", "Payton Kuo",
-      "陳韋諠", "林旭崙", "Ethan", "花花", "華"
+    const DEFAULT_MEMBERS = [
+      { id: "m01", name: "成員 01", balance: 0 },
+      { id: "m02", name: "成員 02", balance: 0 },
+      { id: "m03", name: "成員 03", balance: 0 },
+      { id: "m04", name: "成員 04", balance: 0 },
+      { id: "m05", name: "成員 05", balance: 0 },
+      { id: "m06", name: "成員 06", balance: 0 },
+      { id: "m07", name: "成員 07", balance: 0 },
+      { id: "m08", name: "成員 08", balance: 0 },
+      { id: "m09", name: "成員 09", balance: 0 },
+      { id: "m10", name: "成員 10", balance: 0 },
+      { id: "m11", name: "成員 11", balance: 0 },
+      { id: "m12", name: "成員 12", balance: 0 },
+      { id: "m13", name: "成員 13", balance: 0 },
+      { id: "m14", name: "成員 14", balance: 0 },
+      { id: "m15", name: "成員 15", balance: 0 }
     ];
+
+    const $ = (id) => document.getElementById(id);
 
     function createDefaultState() {
       return {
         season: "第 2 賽季",
-        members: INITIAL_NAMES.map((name, idx) => ({
-          id: "m_" + (idx + 1) + "_" + Math.random().toString(36).slice(2, 6),
-          name,
-          balance: 0,
-          active: true
-        })),
-        transactions: [],
-        archives: []
+        members: DEFAULT_MEMBERS.map((m) => ({ ...m })),
+        transactions: []
       };
     }
 
@@ -577,550 +521,443 @@
         const raw = localStorage.getItem(ROSTER_KEY);
         if (!raw) return createDefaultState();
         const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed.members)) return createDefaultState();
         return {
           season: parsed.season || "第 2 賽季",
-          members: parsed.members,
-          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
-          archives: Array.isArray(parsed.archives) ? parsed.archives : []
+          members: Array.isArray(parsed.members) && parsed.members.length
+            ? parsed.members
+            : DEFAULT_MEMBERS.map((m) => ({ ...m })),
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
         };
       } catch (_) {
         return createDefaultState();
       }
     }
 
+    let state = loadState();
+    let isAdmin = false;
+
     function saveState() {
       localStorage.setItem(ROSTER_KEY, JSON.stringify(state));
     }
 
-    async function sha256Hex(str) {
-      const buf = new TextEncoder().encode(str);
-      const hash = await crypto.subtle.digest("SHA-256", buf);
-      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+    function getPass() {
+      return localStorage.getItem(AUTH_KEY) || DEFAULT_PASS;
     }
 
-    function getAuthRecord() {
-      try {
-        return JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
-      } catch (_) {
-        return null;
-      }
+    function setPass(newPass) {
+      localStorage.setItem(AUTH_KEY, newPass);
     }
 
-    let state = loadState();
-    let isAdmin = false;
-    let authFlow = "unlock";
-
-    const $ = (id) => document.getElementById(id);
+    function formatMoney(n) {
+      const val = Number(n) || 0;
+      const sign = val < 0 ? "-" : "";
+      return `${sign}$${Math.abs(val).toLocaleString("zh-Hant-TW")}`;
+    }
 
     function showToast(msg) {
       const el = $("toast");
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
     }
 
-    function fmtMoney(n) {
-      const num = Number(n) || 0;
-      return (num < 0 ? "-$" : "$") + Math.abs(Math.round(num)).toLocaleString("zh-Hant-TW");
+    function syncAdminUI() {
+      document.body.classList.toggle("is-admin", isAdmin);
+      $("modeBadge").textContent = isAdmin ? "工程模式（可編輯）" : "檢視模式（唯讀）";
+      $("modeBadge").className = `badge ${isAdmin ? "badge-admin" : "badge-viewer"}`;
+      $("btnToggleAdmin").textContent = isAdmin ? "鎖定檢視模式" : "解鎖工程模式";
+      renderAll();
     }
 
-    function applyRound(value, mode) {
-      if (mode === "ceil10") return Math.ceil(value / 10) * 10;
-      if (mode === "ceil1") return Math.ceil(value);
-      return Math.round(value);
+    function renderRosterPicker() {
+      const picker = $("rosterPicker");
+      picker.innerHTML = state.members
+        .map(
+          (m) => `
+          <label class="check-item">
+            <input type="checkbox" class="member-check" value="${m.id}" checked />
+            <span>${m.name}</span>
+          </label>`
+        )
+        .join("");
+      updateSplitPreview();
     }
 
-    function setAdminMode(active) {
-      isAdmin = active;
-      document.body.classList.toggle("is-admin", active);
-      $("adminBanner").classList.toggle("active", active);
-      $("modeSubtitle").textContent = active ? "工程模式（可編輯）" : "球友檢視模式（唯讀）";
-      $("btnAuthToggle").textContent = active ? "已解鎖" : "工程模式";
-      render();
-    }
-
-    function openAuthModal(flow) {
-      authFlow = flow;
-      $("authTitle").textContent = flow === "change" ? "變更工程模式密碼" : "工程模式驗證";
-      $("authInput").value = "";
-      $("authConfirm").value = "";
-      $("authConfirmWrap").style.display = flow === "change" ? "block" : "none";
-      $("authModal").classList.add("open");
-      setTimeout(() => $("authInput").focus(), 40);
-    }
-
-    async function submitAuth() {
-      const pass = $("authInput").value;
-      if (!pass) return;
-      if (authFlow === "unlock") {
-        const rec = getAuthRecord();
-        const inputHash = await sha256Hex(pass);
-        const expectedHash = rec && rec.hash ? rec.hash : await sha256Hex(DEFAULT_PASS);
-        if (inputHash === expectedHash) {
-          $("authModal").classList.remove("open");
-          setAdminMode(true);
-          showToast("已進入工程模式");
-        } else {
-          showToast("驗證失敗");
-        }
-      } else {
-        const confirmPass = $("authConfirm").value;
-        if (pass !== confirmPass) {
-          showToast("兩次輸入不一致");
-          return;
-        }
-        const hash = await sha256Hex(pass);
-        localStorage.setItem(AUTH_KEY, JSON.stringify({ hash, updatedAt: new Date().toISOString() }));
-        $("authModal").classList.remove("open");
-        showToast("密碼已更新");
+    function updateSplitPreview() {
+      const checkedCount = document.querySelectorAll(".member-check:checked").length;
+      const amt = Number($("splitAmount").value) || 0;
+      const mode = $("splitMode").value;
+      if (!checkedCount || !amt) {
+        $("splitPreview").textContent = `已選 ${checkedCount} 人`;
+        return;
       }
+      const raw = amt / checkedCount;
+      const perHead =
+        mode === "ceil" ? Math.ceil(raw) : mode === "round" ? Math.round(raw) : Math.floor(raw);
+      $("splitPreview").textContent = `已選 ${checkedCount} 人 · 每人約 ${formatMoney(perHead)}`;
     }
 
-    function computeSplitPreview() {
-      const totalFee = Math.max(0, Number($("courtFee").value) || 0);
-      const guestCount = Math.max(0, Math.floor(Number($("guestCount").value) || 0));
-      const mode = $("roundMode").value;
-      const checkedIds = Array.from(document.querySelectorAll(".attendee-cb:checked")).map(cb => cb.value);
-      const memberCount = checkedIds.length;
-      const headcount = memberCount + guestCount;
-
-      if (!totalFee || headcount === 0) {
-        $("calcPreview").textContent = "請輸入場地總費用與勾選出席成員以試算均分。";
-        return null;
-      }
-
-      const rawPerHead = totalFee / headcount;
-      const perHead = applyRound(rawPerHead, mode);
-      const guestCollected = guestCount * perHead;
-      const memberChargedTotal = memberCount * perHead;
-
-      $("calcPreview").innerHTML =
-        `總人數：<strong>${headcount} 人</strong>（名單內 ${memberCount} 人 + 外來 ${guestCount} 人）<br>` +
-        `每人均分：<strong>${fmtMoney(perHead)}</strong>（原始 ${rawPerHead.toFixed(1)}）<br>` +
-        `外來現場應收：<strong>${fmtMoney(guestCollected)}</strong>｜網頁名單總扣款：<strong>${fmtMoney(memberChargedTotal)}</strong>`;
-
-      return { totalFee, guestCount, memberCount, headcount, perHead, guestCollected, memberChargedTotal, checkedIds };
+    function renderTopupMembers() {
+      $("topupMember").innerHTML = state.members
+        .map((m) => `<option value="${m.id}">${m.name}（${formatMoney(m.balance)}）</option>`)
+        .join("");
     }
 
-    function render() {
-      $("seasonBadge").textContent = state.season;
-      $("kpiSeason").textContent = state.season;
-      $("rosterHint").textContent = `${state.season} 起算 $0`;
-
-      const activeMembers = state.members.filter(m => m.active !== false);
+    function renderKPIs() {
       const totalBalance = state.members.reduce((sum, m) => sum + (Number(m.balance) || 0), 0);
-      const sessionCount = state.transactions.filter(t => t.type === "split").length;
+      const splits = state.transactions.filter((t) => t.type === "split");
+      const topups = state.transactions.filter((t) => t.type === "topup");
 
-      $("kpiActiveCount").textContent = `${activeMembers.length} 人`;
-      $("kpiTotalBalance").textContent = fmtMoney(totalBalance);
-      $("kpiSessionCount").textContent = `${sessionCount} 場`;
+      const totalSplit = splits.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+      const totalTopup = topups.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
 
-      const tbody = $("rosterBody");
-      tbody.innerHTML = "";
-      state.members.forEach((m) => {
-        const bal = Number(m.balance) || 0;
-        let badge = `<span class="badge badge-ok">正常</span>`;
-        if (m.active === false) badge = `<span class="badge badge-muted">停用</span>`;
-        else if (bal < 0) badge = `<span class="badge badge-danger">欠費</span>`;
-        else if (bal <= 400) badge = `<span class="badge badge-warn">即將不足</span>`;
+      const debtMembers = state.members.filter((m) => (Number(m.balance) || 0) < 0);
+      const debtAmount = debtMembers.reduce((sum, m) => sum + Math.abs(Number(m.balance) || 0), 0);
 
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${escapeHtml(m.name)}</strong></td>
-          <td class="num">${fmtMoney(bal)}</td>
-          <td>${badge}</td>
-          <td class="admin-only">
-            <button type="button" class="btn-ghost" style="padding:4px 8px; font-size:0.78rem;" data-action="rename" data-id="${m.id}">改名</button>
-            <button type="button" class="btn-ghost" style="padding:4px 8px; font-size:0.78rem;" data-action="toggle" data-id="${m.id}">${m.active === false ? "啟用" : "停用"}</button>
-            <button type="button" class="btn-danger" style="padding:4px 8px; font-size:0.78rem;" data-action="remove" data-id="${m.id}">移除</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      const chips = $("attendeeChips");
-      const prevChecked = new Set(Array.from(document.querySelectorAll(".attendee-cb:checked")).map(c => c.value));
-      chips.innerHTML = "";
-      activeMembers.forEach((m) => {
-        const label = document.createElement("label");
-        label.className = "chip" + (prevChecked.has(m.id) ? " checked" : "");
-        label.innerHTML = `<input type="checkbox" class="attendee-cb" value="${m.id}" ${prevChecked.has(m.id) ? "checked" : ""} />${escapeHtml(m.name)}`;
-        chips.appendChild(label);
-      });
-
-      const topupSel = $("topupMember");
-      const prevSel = topupSel.value;
-      topupSel.innerHTML = state.members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}（${fmtMoney(m.balance)}）</option>`).join("");
-      if (prevSel) topupSel.value = prevSel;
-
-      const txList = $("txList");
-      if (!state.transactions.length) {
-        txList.innerHTML = `<div class="tx-meta">尚無收支紀錄。</div>`;
-      } else {
-        txList.innerHTML = state.transactions.slice().reverse().map(t => `
-          <div class="tx-item">
-            <div class="tx-head">
-              <span>${t.type === "split" ? "場地均分扣款" : "補繳 / 調整"}｜${escapeHtml(t.date || "")}</span>
-              <span>${t.type === "split" ? "-" + fmtMoney(t.memberChargedTotal) : fmtMoney(t.amount)}</span>
-            </div>
-            <div class="tx-meta">${escapeHtml(t.summary || "")}</div>
-            <div class="tx-actions admin-only-inline">
-              <button type="button" class="btn-ghost" style="padding:3px 9px; font-size:0.78rem;" data-tx-action="edit" data-id="${t.id}">編輯</button>
-              <button type="button" class="btn-danger" style="padding:3px 9px; font-size:0.78rem;" data-tx-action="delete" data-id="${t.id}">刪除</button>
-            </div>
-          </div>
-        `).join("");
-      }
-
-      const archList = $("archiveList");
-      if (!state.archives.length) {
-        archList.innerHTML = `<div class="tx-meta">尚無封存賽季。</div>`;
-      } else {
-        archList.innerHTML = state.archives.slice().reverse().map(a => `
-          <div class="tx-item">
-            <div class="tx-head">
-              <span>${escapeHtml(a.season)}</span>
-              <span>結算總餘額 ${fmtMoney(a.totalBalance)}</span>
-            </div>
-            <div class="tx-meta">封存時間：${escapeHtml(a.settledAt)}｜成員數：${a.members.length} 人</div>
-          </div>
-        `).join("");
-      }
-
-      computeSplitPreview();
+      $("kpiTotalBalance").textContent = formatMoney(totalBalance);
+      $("kpiTotalSplit").textContent = formatMoney(totalSplit);
+      $("kpiSplitCount").textContent = `${splits.length} 筆場地扣款`;
+      $("kpiTotalTopup").textContent = formatMoney(totalTopup);
+      $("kpiTopupCount").textContent = `${topups.length} 筆補繳調整`;
+      $("kpiDebtCount").textContent = `${debtMembers.length} 人`;
+      $("kpiDebtAmount").textContent = `待補齊 ${formatMoney(debtAmount)}`;
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    function renderMemberTable() {
+      $("memberTableBody").innerHTML = state.members
+        .map((m, idx) => {
+          const bal = Number(m.balance) || 0;
+          const cls = bal > 0 ? "pos" : bal < 0 ? "neg" : "zero";
+          const status = bal > 0 ? "有餘額" : bal < 0 ? "欠費" : "已結清";
+          return `
+            <tr>
+              <td>${idx + 1}</td>
+              <td>${m.name}</td>
+              <td class="num ${cls}">${formatMoney(bal)}</td>
+              <td>${status}</td>
+            </tr>`;
+        })
+        .join("");
+    }
+
+    function renderTxTable() {
+      const tbody = $("txTableBody");
+      if (!state.transactions.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);">尚無收支紀錄</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.transactions
+        .map((t) => {
+          const isSplit = t.type === "split";
+          const pill = isSplit
+            ? `<span class="pill pill-split">扣款</span>`
+            : `<span class="pill pill-topup">補繳/調整</span>`;
+          const desc = isSplit
+            ? `${t.title || ""}${t.summary ? `（${t.summary}）` : ""}`
+            : `${t.memberName || ""} ${t.note ? `－ ${t.note}` : ""}`;
+          const amtClass = isSplit ? "neg" : Number(t.amount) < 0 ? "neg" : "pos";
+          const actionCell = isAdmin
+            ? `<td class="admin-only">
+                 <div class="row-actions">
+                   <button type="button" class="btn-outline btn-sm" data-edit="${t.id}">編輯</button>
+                   <button type="button" class="btn-danger btn-sm" data-del="${t.id}">刪除</button>
+                 </div>
+               </td>`
+            : `<td class="admin-only"></td>`;
+
+          return `
+            <tr>
+              <td>${t.date || ""}</td>
+              <td>${pill}</td>
+              <td>${desc}</td>
+              <td class="num ${amtClass}">${formatMoney(t.amount)}</td>
+              ${actionCell}
+            </tr>`;
+        })
+        .join("");
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderTopupMembers();
+      renderMemberTable();
+      renderTxTable();
     }
 
     function buildLineStatement() {
-      const lines = [`🏀 ${state.season} 場地費對帳單`];
-      state.members.forEach((m, i) => {
-        const tag = m.active === false ? "（停用）" : "";
-        lines.push(`${i + 1}. ${m.name}${tag}：${fmtMoney(m.balance)}`);
+      const lines = [
+        `【籃球練球場地費對帳單｜${state.season}】`,
+        `公積金總餘額：${$("kpiTotalBalance").textContent}`,
+        "--- 成員餘額 ---"
+      ];
+      state.members.forEach((m) => {
+        const b = Number(m.balance) || 0;
+        const tag = b < 0 ? " (欠)" : "";
+        lines.push(`${m.name}：${formatMoney(b)}${tag}`);
       });
-      const total = state.members.reduce((s, m) => s + (Number(m.balance) || 0), 0);
-      lines.push(`公積金總餘額：${fmtMoney(total)}`);
       return lines.join("\n");
     }
 
-    function openSettleModal() {
-      const total = state.members.reduce((s, m) => s + (Number(m.balance) || 0), 0);
-      $("settleSummary").innerHTML =
-        `結算賽季：<strong>${escapeHtml(state.season)}</strong>｜成員數：<strong>${state.members.length} 人</strong>｜目前總餘額：<strong>${fmtMoney(total)}</strong>`;
-      $("settleBody").innerHTML = state.members.map(m => {
-        const bal = Number(m.balance) || 0;
-        const advice = bal < 0 ? `需補繳 ${fmtMoney(Math.abs(bal))}` : bal > 0 ? `可結轉 / 退回 ${fmtMoney(bal)}` : "已結清";
-        return `<tr><td>${escapeHtml(m.name)}</td><td class="num">${fmtMoney(bal)}</td><td>${advice}</td></tr>`;
-      }).join("");
-      $("nextSeasonName").value = "第 3 賽季";
-      $("nextBalanceMode").value = "zero";
-      $("customBalanceWrap").style.display = "none";
-      $("settleModal").classList.add("open");
-    }
-
-    function openEditTxModal(id) {
-      const t = state.transactions.find(x => x.id === id);
-      if (!t) return;
-      $("editTxId").value = t.id;
-      $("editTxDate").value = t.date || new Date().toISOString().slice(0, 10);
-      $("editTxSummary").value = t.summary || "";
-      const isTopup = t.type === "topup";
-      $("editTxAmountWrap").style.display = isTopup ? "block" : "none";
-      $("editTxHint").style.display = isTopup ? "none" : "block";
-      if (isTopup) $("editTxAmount").value = Number(t.amount) || 0;
-      $("editTxModal").classList.add("open");
-    }
-
-    // 事件綁定
-    $("btnAuthToggle").addEventListener("click", () => {
-      if (!isAdmin) openAuthModal("unlock");
-      else showToast("目前已處於工程模式");
-    });
-    $("btnLockAdmin").addEventListener("click", () => {
-      setAdminMode(false);
-      showToast("已鎖定為球友檢視模式");
-    });
-    $("btnChangePass").addEventListener("click", () => openAuthModal("change"));
-    $("btnAuthCancel").addEventListener("click", () => $("authModal").classList.remove("open"));
-    $("btnAuthSubmit").addEventListener("click", submitAuth);
-
-    $("btnCopyLine").addEventListener("click", async () => {
+    async function copyToClipboard(text, successMsg) {
       try {
-        await navigator.clipboard.writeText(buildLineStatement());
-        showToast("已複製 LINE 對帳單");
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg);
       } catch (_) {
-        showToast("複製失敗，請手動選取");
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      }
+    }
+
+    // 初始化日期
+    const today = new Date().toISOString().slice(0, 10);
+    $("splitDate").value = today;
+    $("topupDate").value = today;
+
+    // 工程模式切換與密碼
+    $("btnToggleAdmin").addEventListener("click", () => {
+      if (isAdmin) {
+        isAdmin = false;
+        syncAdminUI();
+        showToast("已鎖定檢視模式");
+        return;
+      }
+      const input = prompt("請輸入工程模式密碼：");
+      if (input === null) return;
+      if (input === getPass()) {
+        isAdmin = true;
+        syncAdminUI();
+        showToast("已解鎖工程模式");
+      } else {
+        showToast("密碼錯誤");
       }
     });
 
+    $("btnChangePass").addEventListener("click", () => {
+      if (!isAdmin) return;
+      const next = prompt("請輸入新的工程模式密碼（至少 4 字元）：");
+      if (!next || next.trim().length < 4) {
+        showToast("密碼長度需至少 4 字元");
+        return;
+      }
+      setPass(next.trim());
+      showToast("已更新工程模式密碼");
+    });
+
+    // 複製 LINE 分享文（帶版號參數 + 外部瀏覽器提醒）
+    $("btnCopyLineShare").addEventListener("click", async () => {
+      if (!isAdmin) return;
+      const ver = Date.now().toString(36);
+      const shareText = [
+        `${state.season}場地費分攤記帳本（最新版）`,
+        `${SHARE_BASE_URL}?v=${ver}`,
+        "若畫面沒更新，請點右下角 ... 選「以預設瀏覽器開啟」。"
+      ].join("\n");
+      await copyToClipboard(shareText, "已複製 LINE 分享文");
+    });
+
+    // 複製 LINE 對帳單
+    $("btnCopyLine").addEventListener("click", async () => {
+      await copyToClipboard(buildLineStatement(), "已複製 LINE 對帳單");
+    });
+
+    // 匯出 / 匯入 JSON
     $("btnExportJson").addEventListener("click", () => {
+      if (!isAdmin) return;
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `court-fee-${state.season}.json`;
+      a.download = `court-fee-${state.season.replace(/\s+/g, "")}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast("已匯出 JSON");
     });
 
-    $("btnImportJson").addEventListener("click", () => $("jsonFileInput").click());
-    $("jsonFileInput").addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || ""));
-          if (!Array.isArray(parsed.members)) throw new Error("格式錯誤");
-          state = {
-            season: parsed.season || "第 2 賽季",
-            members: parsed.members,
-            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
-            archives: Array.isArray(parsed.archives) ? parsed.archives : []
-          };
-          saveState();
-          render();
-          showToast("已匯入 JSON");
-        } catch (_) {
-          showToast("JSON 格式無效");
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = "";
+    $("btnImportJson").addEventListener("click", () => {
+      if (!isAdmin) return;
+      $("importFileInput").click();
     });
 
+    $("importFileInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!Array.isArray(data.members) || !Array.isArray(data.transactions)) {
+          throw new Error("格式不符");
+        }
+        state = {
+          season: data.season || "第 2 賽季",
+          members: data.members,
+          transactions: data.transactions
+        };
+        saveState();
+        renderRosterPicker();
+        renderAll();
+        showToast("已匯入 JSON 資料");
+      } catch (_) {
+        showToast("匯入失敗，請確認 JSON 格式");
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    // 均分扣款表單
     $("btnSelectAll").addEventListener("click", () => {
-      document.querySelectorAll(".attendee-cb").forEach(cb => {
-        cb.checked = true;
-        cb.closest(".chip").classList.add("checked");
-      });
-      computeSplitPreview();
+      document.querySelectorAll(".member-check").forEach((c) => (c.checked = true));
+      updateSplitPreview();
     });
     $("btnClearAll").addEventListener("click", () => {
-      document.querySelectorAll(".attendee-cb").forEach(cb => {
-        cb.checked = false;
-        cb.closest(".chip").classList.remove("checked");
-      });
-      computeSplitPreview();
+      document.querySelectorAll(".member-check").forEach((c) => (c.checked = false));
+      updateSplitPreview();
     });
+    $("rosterPicker").addEventListener("change", updateSplitPreview);
+    $("splitAmount").addEventListener("input", updateSplitPreview);
+    $("splitMode").addEventListener("change", updateSplitPreview);
 
-    document.addEventListener("change", (e) => {
-      if (e.target.classList && e.target.classList.contains("attendee-cb")) {
-        e.target.closest(".chip").classList.toggle("checked", e.target.checked);
-        computeSplitPreview();
-      }
-      if (["courtFee", "guestCount", "roundMode"].includes(e.target.id)) {
-        computeSplitPreview();
-      }
-    });
-
-    $("btnChargeSplit").addEventListener("click", () => {
+    $("splitForm").addEventListener("submit", (e) => {
+      e.preventDefault();
       if (!isAdmin) return;
-      const p = computeSplitPreview();
-      if (!p) return;
-      const idSet = new Set(p.checkedIds);
-      const names = [];
-      state.members.forEach(m => {
-        if (idSet.has(m.id)) {
-          m.balance = (Number(m.balance) || 0) - p.perHead;
-          names.push(m.name);
+
+      const date = $("splitDate").value;
+      const amount = Math.round(Number($("splitAmount").value) || 0);
+      const title = $("splitTitle").value.trim();
+      const mode = $("splitMode").value;
+      const selectedIds = Array.from(document.querySelectorAll(".member-check:checked")).map((c) => c.value);
+
+      if (!amount || selectedIds.length === 0) {
+        showToast("請輸入金額並至少勾選 1 位成員");
+        return;
+      }
+
+      const raw = amount / selectedIds.length;
+      const perHead =
+        mode === "ceil" ? Math.ceil(raw) : mode === "round" ? Math.round(raw) : Math.floor(raw);
+
+      state.members.forEach((m) => {
+        if (selectedIds.includes(m.id)) {
+          m.balance = (Number(m.balance) || 0) - perHead;
         }
       });
-      const date = $("txDate").value || new Date().toISOString().slice(0, 10);
-      const note = $("txNote").value.trim();
-      state.transactions.push({
-        id: "tx_" + Date.now(),
+
+      state.transactions.unshift({
+        id: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         type: "split",
         date,
-        totalFee: p.totalFee,
-        guestCount: p.guestCount,
-        perHead: p.perHead,
-        memberChargedTotal: p.memberChargedTotal,
-        summary: `場地 ${fmtMoney(p.totalFee)} / ${p.headcount} 人（外來 ${p.guestCount} 人），每人 ${fmtMoney(p.perHead)}｜${names.join("、")}${note ? "｜" + note : ""}`
+        title,
+        amount,
+        memberChargedTotal: perHead * selectedIds.length,
+        summary: `${selectedIds.length} 人均分，每人 ${formatMoney(perHead)}`
       });
-      $("txNote").value = "";
+
       saveState();
-      render();
-      showToast("已完成均分扣款");
+      renderAll();
+      $("splitAmount").value = "";
+      $("splitTitle").value = "";
+      updateSplitPreview();
+      showToast("已記錄均分扣款");
     });
 
-    $("btnTopup").addEventListener("click", () => {
+    // 補繳 / 調整表單
+    $("topupForm").addEventListener("submit", (e) => {
+      e.preventDefault();
       if (!isAdmin) return;
-      const id = $("topupMember").value;
-      const amt = Number($("topupAmount").value);
-      if (!id || !amt) return;
-      const m = state.members.find(x => x.id === id);
-      if (!m) return;
-      m.balance = (Number(m.balance) || 0) + amt;
+
+      const date = $("topupDate").value;
+      const memberId = $("topupMember").value;
+      const amount = Math.round(Number($("topupAmount").value) || 0);
       const note = $("topupNote").value.trim();
-      state.transactions.push({
-        id: "tx_" + Date.now(),
+
+      if (!amount) {
+        showToast("請輸入非零金額");
+        return;
+      }
+
+      const member = state.members.find((m) => m.id === memberId);
+      if (!member) return;
+
+      member.balance = (Number(member.balance) || 0) + amount;
+
+      state.transactions.unshift({
+        id: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         type: "topup",
-        memberId: m.id,
-        date: new Date().toISOString().slice(0, 10),
-        amount: amt,
-        summary: `${m.name} ${amt > 0 ? "補繳" : "調整"} ${fmtMoney(amt)}${note ? "｜" + note : ""}`
+        date,
+        memberId,
+        memberName: member.name,
+        amount,
+        note
       });
+
+      saveState();
+      renderAll();
       $("topupAmount").value = "";
       $("topupNote").value = "";
-      saveState();
-      render();
-      showToast("已更新餘額");
+      showToast("已記錄補繳 / 調整");
     });
 
-    $("txList").addEventListener("click", (e) => {
+    // 編輯與刪除收支紀錄（不自動回推餘額）
+    $("txTableBody").addEventListener("click", (e) => {
       if (!isAdmin) return;
-      const btn = e.target.closest("button[data-tx-action]");
+      const btn = e.target.closest("button");
       if (!btn) return;
-      const { txAction, id } = btn.dataset;
-      if (txAction === "edit") {
-        openEditTxModal(id);
-      } else if (txAction === "delete") {
-        const idx = state.transactions.findIndex(t => t.id === id);
-        if (idx === -1) return;
-        const target = state.transactions[idx];
-        const msg = target.type === "topup"
-          ? "確定刪除此筆補繳／調整紀錄？（不會自動回推成員餘額）"
-          : "確定刪除此筆均分扣款紀錄？（不會自動回推成員餘額）";
-        if (!confirm(msg)) return;
-        state.transactions.splice(idx, 1);
+
+      const editId = btn.dataset.edit;
+      const delId = btn.dataset.del;
+
+      if (editId) {
+        const tx = state.transactions.find((t) => t.id === editId);
+        if (!tx) return;
+        $("editTxId").value = tx.id;
+        $("editDate").value = tx.date || "";
+        $("editAmount").value = tx.amount ?? 0;
+        $("editTitle").value = tx.type === "split" ? (tx.title || "") : (tx.note || tx.memberName || "");
+        $("editDialog").showModal();
+      }
+
+      if (delId) {
+        const ok = confirm("確定要刪除此筆紀錄嗎？刪除後不會自動回推成員餘額。");
+        if (!ok) return;
+        state.transactions = state.transactions.filter((t) => t.id !== delId);
         saveState();
-        render();
-        showToast("已刪除收支紀錄");
+        renderAll();
+        showToast("已刪除紀錄（餘額未回推）");
       }
     });
 
-    $("btnEditTxCancel").addEventListener("click", () => $("editTxModal").classList.remove("open"));
-    $("btnEditTxSave").addEventListener("click", () => {
+    $("btnCancelEdit").addEventListener("click", () => $("editDialog").close());
+
+    $("editForm").addEventListener("submit", (e) => {
+      e.preventDefault();
       if (!isAdmin) return;
       const id = $("editTxId").value;
-      const t = state.transactions.find(x => x.id === id);
-      if (!t) return;
-      t.date = $("editTxDate").value || t.date;
-      t.summary = $("editTxSummary").value.trim();
-      if (t.type === "topup") {
-        const nextAmt = Number($("editTxAmount").value);
-        if (!Number.isNaN(nextAmt)) {
-          const prevAmt = Number(t.amount) || 0;
-          const diff = nextAmt - prevAmt;
-          if (diff !== 0 && t.memberId) {
-            const m = state.members.find(x => x.id === t.memberId);
-            if (m) m.balance = (Number(m.balance) || 0) + diff;
-          }
-          t.amount = nextAmt;
-        }
+      const tx = state.transactions.find((t) => t.id === id);
+      if (!tx) return;
+
+      tx.date = $("editDate").value;
+      tx.amount = Math.round(Number($("editAmount").value) || 0);
+      const text = $("editTitle").value.trim();
+      if (tx.type === "split") {
+        tx.title = text;
+      } else {
+        tx.note = text;
       }
-      saveState();
-      $("editTxModal").classList.remove("open");
-      render();
-      showToast("已更新收支紀錄");
-    });
-
-    $("btnAddMember").addEventListener("click", () => {
-      if (!isAdmin) return;
-      const name = $("newMemberName").value.trim();
-      if (!name) return;
-      state.members.push({
-        id: "m_" + Date.now(),
-        name,
-        balance: 0,
-        active: true
-      });
-      $("newMemberName").value = "";
-      saveState();
-      render();
-      showToast("已新增成員");
-    });
-
-    $("rosterBody").addEventListener("click", (e) => {
-      if (!isAdmin) return;
-      const btn = e.target.closest("button[data-action]");
-      if (!btn) return;
-      const { action, id } = btn.dataset;
-      const idx = state.members.findIndex(m => m.id === id);
-      if (idx === -1) return;
-      const m = state.members[idx];
-      if (action === "rename") {
-        const nextName = prompt("輸入新名稱：", m.name);
-        if (nextName && nextName.trim()) {
-          m.name = nextName.trim();
-          saveState();
-          render();
-          showToast("已更新名稱");
-        }
-      } else if (action === "toggle") {
-        m.active = m.active === false ? true : false;
-        saveState();
-        render();
-      } else if (action === "remove") {
-        if (confirm(`確定移除 ${m.name}？`)) {
-          state.members.splice(idx, 1);
-          saveState();
-          render();
-          showToast("已移除成員");
-        }
-      }
-    });
-
-    $("btnSettleSeason").addEventListener("click", () => {
-      if (isAdmin) openSettleModal();
-    });
-    $("btnSettleCancel").addEventListener("click", () => $("settleModal").classList.remove("open"));
-    $("nextBalanceMode").addEventListener("change", (e) => {
-      $("customBalanceWrap").style.display = e.target.value === "custom" ? "block" : "none";
-    });
-    $("btnCopySettleLine").addEventListener("click", async () => {
-      const text = `📊 ${state.season} 結算明細\n` + state.members.map(m => `${m.name}：${fmtMoney(m.balance)}`).join("\n");
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast("已複製結算 LINE 文案");
-      } catch (_) {
-        showToast("複製失敗");
-      }
-    });
-    $("btnConfirmSettle").addEventListener("click", () => {
-      if (!isAdmin) return;
-      const totalBalance = state.members.reduce((s, m) => s + (Number(m.balance) || 0), 0);
-      state.archives.push({
-        season: state.season,
-        settledAt: new Date().toLocaleString("zh-Hant-TW"),
-        totalBalance,
-        members: state.members.map(m => ({ ...m })),
-        transactions: state.transactions.map(t => ({ ...t }))
-      });
-
-      const nextName = $("nextSeasonName").value.trim() || "下一賽季";
-      const mode = $("nextBalanceMode").value;
-      const customVal = Number($("customStartBalance").value) || 0;
-
-      state.season = nextName;
-      state.transactions = [];
-      state.members = state.members.map(m => ({
-        ...m,
-        balance: mode === "carry" ? (Number(m.balance) || 0) : mode === "custom" ? customVal : 0
-      }));
 
       saveState();
-      $("settleModal").classList.remove("open");
-      render();
-      showToast(`已封存並進入 ${nextName}`);
+      renderAll();
+      $("editDialog").close();
+      showToast("已更新紀錄明細");
     });
 
-    document.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "e") {
-        e.preventDefault();
-        if (!isAdmin) openAuthModal("unlock");
-      }
-    });
-
-    $("txDate").value = new Date().toISOString().slice(0, 10);
-    saveState();
-    render();
+    renderRosterPicker();
+    syncAdminUI();
   </script>
 </body>
 </html>
