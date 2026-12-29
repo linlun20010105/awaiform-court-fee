@@ -121,7 +121,7 @@
     <header>
       <div>
         <h1>籃球練球場地費分攤記帳本｜第 2 賽季</h1>
-        <div class="subtitle">15 人名單均分扣款、補繳調整、LINE 對帳單輸出與收支紀錄管理</div>
+        <div class="subtitle">15 人名單均分扣款、零打扣抵、補繳調整、LINE 對帳單輸出與收支紀錄管理</div>
       </div>
       <div class="actions">
         <span id="modeBadge" class="badge badge-viewer">檢視模式（唯讀）</span>
@@ -160,6 +160,16 @@
                 <option value="round">四捨五入</option>
                 <option value="ceil">無條件進位</option>
               </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="splitGuestNote">非名單（零打）備註（選填）</label>
+              <input type="text" id="splitGuestNote" placeholder="例如：2 位零打各 150" />
+            </div>
+            <div>
+              <label for="splitGuestFee">扣除零打總收入（元）</label>
+              <input type="number" id="splitGuestFee" min="0" step="1" value="0" />
             </div>
           </div>
           <div class="actions" style="margin-bottom:8px;">
@@ -264,9 +274,9 @@
       { id: "m10", name: "Payton Kuo", balance: 0 },
       { id: "m11", name: "陳韋諠", balance: 0 },
       { id: "m12", name: "林旭崙", balance: 0 },
-      { id: "m13", name: "Ethan🪂", balance: 0 },
+      { id: "m13", name: "Ethan", balance: 0 },
       { id: "m14", name: "花花", balance: 0 },
-      { id: "m15", name: "華", balance: 0 }
+      { id: "m15", name: "華允中", balance: 0 }
     ];
 
     const $ = (id) => document.getElementById(id);
@@ -340,15 +350,18 @@
 
     function updateSplitPreview() {
       const count = document.querySelectorAll(".member-check:checked").length;
-      const amt = Number($("splitAmount").value) || 0;
+      const amt = Math.round(Number($("splitAmount").value) || 0);
+      const guestFee = Math.max(0, Math.round(Number($("splitGuestFee").value) || 0));
+      const netAmt = Math.max(0, amt - guestFee);
       const mode = $("splitMode").value;
       if (!count || !amt) {
         $("splitPreview").textContent = `已選 ${count} 人`;
         return;
       }
-      const raw = amt / count;
+      const raw = netAmt / count;
       const perHead = mode === "ceil" ? Math.ceil(raw) : mode === "round" ? Math.round(raw) : Math.floor(raw);
-      $("splitPreview").textContent = `已選 ${count} 人 · 每人約 ${formatMoney(perHead)}`;
+      const guestText = guestFee > 0 ? `（扣除零打 ${formatMoney(guestFee)} 後淨額 ${formatMoney(netAmt)}）` : "";
+      $("splitPreview").textContent = `已選 ${count} 人 · 每人約 ${formatMoney(perHead)}${guestText}`;
     }
 
     function renderTopupMembers() {
@@ -495,23 +508,53 @@
     $("btnClearAll").addEventListener("click", () => { if (!isAdmin) return; document.querySelectorAll(".member-check").forEach((c) => (c.checked = false)); updateSplitPreview(); });
     $("rosterPicker").addEventListener("change", updateSplitPreview);
     $("splitAmount").addEventListener("input", updateSplitPreview);
+    $("splitGuestFee").addEventListener("input", updateSplitPreview);
     $("splitMode").addEventListener("change", updateSplitPreview);
 
     $("splitForm").addEventListener("submit", (e) => {
       e.preventDefault();
       if (!isAdmin) return;
-      const date = $("splitDate").value, amount = Math.round(Number($("splitAmount").value) || 0);
-      const title = $("splitTitle").value.trim(), mode = $("splitMode").value;
+      const date = $("splitDate").value;
+      const amount = Math.round(Number($("splitAmount").value) || 0);
+      const guestFee = Math.max(0, Math.round(Number($("splitGuestFee").value) || 0));
+      const guestNote = $("splitGuestNote").value.trim();
+      const netAmount = amount - guestFee;
+      const title = $("splitTitle").value.trim();
+      const mode = $("splitMode").value;
       const selectedIds = Array.from(document.querySelectorAll(".member-check:checked")).map((c) => c.value);
+
       if (!amount || !selectedIds.length) { showToast("請輸入金額並至少勾選 1 位成員"); return; }
-      const raw = amount / selectedIds.length;
+      if (netAmount < 0) { showToast("扣除零打金額不能大於場地總金額"); return; }
+
+      const raw = netAmount / selectedIds.length;
       const perHead = mode === "ceil" ? Math.ceil(raw) : mode === "round" ? Math.round(raw) : Math.floor(raw);
+
       state.members.forEach((m) => { if (selectedIds.includes(m.id)) m.balance = (Number(m.balance) || 0) - perHead; });
+
+      const guestSummary = guestFee > 0
+        ? `；原價 ${formatMoney(amount)}－零打 ${formatMoney(guestFee)}${guestNote ? `(${guestNote})` : ""}`
+        : "";
+
       state.transactions.unshift({
-        id: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, type: "split", date, title, amount,
-        memberChargedTotal: perHead * selectedIds.length, summary: `${selectedIds.length} 人均分，每人 ${formatMoney(perHead)}`
+        id: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        type: "split",
+        date,
+        title,
+        amount: netAmount,
+        originalAmount: amount,
+        guestFee,
+        guestNote,
+        memberChargedTotal: perHead * selectedIds.length,
+        summary: `${selectedIds.length} 人均分，每人 ${formatMoney(perHead)}${guestSummary}`
       });
-      saveState(); renderAll(); $("splitAmount").value = ""; $("splitTitle").value = ""; updateSplitPreview(); showToast("已記錄均分扣款");
+
+      saveState(); renderAll();
+      $("splitAmount").value = "";
+      $("splitGuestFee").value = "0";
+      $("splitGuestNote").value = "";
+      $("splitTitle").value = "";
+      updateSplitPreview();
+      showToast(guestFee > 0 ? "已記錄均分扣款（已扣除零打）" : "已記錄均分扣款");
     });
 
     $("topupForm").addEventListener("submit", (e) => {
