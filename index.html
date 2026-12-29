@@ -68,7 +68,11 @@
     .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
     .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; margin-bottom: 16px; }
     @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
-    h2 { margin: 0 0 12px; font-size: 1.08rem; font-weight: 700; }
+    .section-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 8px; margin-bottom: 12px;
+    }
+    h2 { margin: 0; font-size: 1.08rem; font-weight: 700; }
     .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 10px; }
     label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea {
@@ -121,12 +125,13 @@
     <header>
       <div>
         <h1>籃球練球場地費分攤記帳本｜第 2 賽季</h1>
-        <div class="subtitle">15 人名單均分扣款、零打扣抵、補繳調整、LINE 對帳單輸出與收支紀錄管理</div>
+        <div class="subtitle" id="rosterSubtitle">15 人名單均分扣款、零打扣抵、補繳調整、LINE 對帳單輸出與收支紀錄管理</div>
       </div>
       <div class="actions">
         <span id="modeBadge" class="badge badge-viewer">檢視模式（唯讀）</span>
         <button type="button" class="btn-outline" id="btnToggleAdmin">解鎖工程模式</button>
         <button type="button" class="btn-outline admin-only" id="btnCopyLineShare">複製 LINE 分享文</button>
+        <button type="button" class="btn-primary admin-only" id="btnAddMember">新增成員</button>
         <button type="button" class="btn-outline admin-only" id="btnRenameRoster">批次改名</button>
         <button type="button" class="btn-outline admin-only" id="btnChangePass">變更密碼</button>
         <button type="button" class="btn-outline" id="btnCopyLine">複製 LINE 對帳單</button>
@@ -137,7 +142,7 @@
     </header>
 
     <section class="kpi-grid">
-      <div class="card"><div class="kpi-label">公積金總餘額</div><div class="kpi-value" id="kpiTotalBalance">$0</div><div class="kpi-sub">15 位成員餘額加總</div></div>
+      <div class="card"><div class="kpi-label">公積金總餘額</div><div class="kpi-value" id="kpiTotalBalance">$0</div><div class="kpi-sub" id="kpiMemberSub">15 位成員餘額加總</div></div>
       <div class="card"><div class="kpi-label">累計扣款總額</div><div class="kpi-value" id="kpiTotalSplit">$0</div><div class="kpi-sub" id="kpiSplitCount">0 筆場地扣款</div></div>
       <div class="card"><div class="kpi-label">累計補繳 / 調整</div><div class="kpi-value" id="kpiTotalTopup">$0</div><div class="kpi-sub" id="kpiTopupCount">0 筆補繳調整</div></div>
       <div class="card"><div class="kpi-label">欠費人數</div><div class="kpi-value" id="kpiDebtCount">0 人</div><div class="kpi-sub" id="kpiDebtAmount">待補齊 $0</div></div>
@@ -173,7 +178,7 @@
             </div>
           </div>
           <div class="actions" style="margin-bottom:8px;">
-            <button type="button" class="btn-outline btn-sm" id="btnSelectAll">全選 15 人</button>
+            <button type="button" class="btn-outline btn-sm" id="btnSelectAll" data-select-all-label>全選 15 人</button>
             <button type="button" class="btn-outline btn-sm" id="btnClearAll">全不選</button>
             <span class="hint" id="splitPreview" style="margin:0;">已選 0 人</span>
           </div>
@@ -200,7 +205,10 @@
     </div>
 
     <section class="card" style="margin-bottom:16px;">
-      <h2>成員餘額表（15 人）</h2>
+      <div class="section-head">
+        <h2 id="memberTableHeading">成員餘額表（15 人）</h2>
+        <button type="button" class="btn-outline btn-sm admin-only" id="btnAddMemberInline">+ 新增成員</button>
+      </div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>#</th><th>成員</th><th class="num">目前餘額</th><th>狀態</th></tr></thead>
@@ -219,6 +227,35 @@
       </div>
     </section>
   </div>
+
+  <dialog id="addMemberDialog">
+    <form method="dialog" id="addMemberForm">
+      <div class="dialog-body">
+        <h2 style="margin-bottom:12px;">新增成員</h2>
+        <div class="form-row">
+          <div>
+            <label for="newMemberName">成員名稱</label>
+            <input type="text" id="newMemberName" placeholder="例如：王小明" required />
+          </div>
+          <div>
+            <label for="newMemberBalance">初始餘額（選填，可填負數）</label>
+            <input type="number" id="newMemberBalance" step="1" value="0" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label for="newMemberNote">入隊 / 調整備註（選填）</label>
+            <input type="text" id="newMemberNote" placeholder="例如：期中入隊、預收場地費" />
+          </div>
+        </div>
+        <p class="hint">若初始餘額非 0，會同步寫入一筆「補繳/調整」收支明細以便對帳。</p>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn-outline" id="btnCancelAddMember">取消</button>
+        <button type="submit" class="btn-primary">確認新增</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="editDialog">
     <form method="dialog" id="editForm">
@@ -243,7 +280,7 @@
     <form method="dialog" id="renameForm">
       <div class="dialog-body">
         <h2 style="margin-bottom:8px;">批次修改成員名稱</h2>
-        <p class="hint" style="margin-bottom:10px;">每行一位，依序對應 15 位成員（保留現有餘額）。</p>
+        <p class="hint" style="margin-bottom:10px;" id="renameHint">每行一位，依序對應目前成員（保留現有餘額）。</p>
         <textarea id="renameTextarea" rows="15" required></textarea>
       </div>
       <div class="dialog-footer">
@@ -274,9 +311,9 @@
       { id: "m10", name: "Payton Kuo", balance: 0 },
       { id: "m11", name: "陳韋諠", balance: 0 },
       { id: "m12", name: "林旭崙", balance: 0 },
-      { id: "m13", name: "Ethan", balance: 0 },
+      { id: "m13", name: "Ethan🪂", balance: 0 },
       { id: "m14", name: "花花", balance: 0 },
-      { id: "m15", name: "華允中", balance: 0 }
+      { id: "m15", name: "華", balance: 0 }
     ];
 
     const $ = (id) => document.getElementById(id);
@@ -325,6 +362,19 @@
       showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
     }
 
+    function nextMemberId() {
+      const nums = state.members
+        .map((m) => Number(String(m.id || "").replace(/\D/g, "")))
+        .filter((n) => Number.isFinite(n) && n > 0);
+      const maxNum = Math.max(state.members.length, ...(nums.length ? nums : [0]));
+      let candidate = maxNum + 1;
+      const existing = new Set(state.members.map((m) => m.id));
+      while (existing.has(`m${String(candidate).padStart(2, "0")}`)) {
+        candidate += 1;
+      }
+      return `m${String(candidate).padStart(2, "0")}`;
+    }
+
     function syncAdminControls() {
       const locked = !isAdmin;
       document.querySelectorAll("#splitForm input, #splitForm select, #splitForm button, #topupForm input, #topupForm select, #topupForm button")
@@ -340,10 +390,27 @@
       syncAdminControls();
     }
 
-    function renderRosterPicker() {
+    function syncRosterCountsUI() {
+      const count = state.members.length;
+      $("rosterSubtitle").textContent = `${count} 人名單均分扣款、零打扣抵、補繳調整、LINE 對帳單輸出與收支紀錄管理`;
+      $("kpiMemberSub").textContent = `${count} 位成員餘額加總`;
+      $("memberTableHeading").textContent = `成員餘額表（${count} 人）`;
+      $("btnSelectAll").textContent = `全選 ${count} 人`;
+      $("renameHint").textContent = `每行一位，依序對應目前 ${count} 位成員（保留現有餘額；增減行數會同步更新名單）。`;
+      $("renameTextarea").rows = Math.max(10, Math.min(25, count));
+    }
+
+    function renderRosterPicker(preserveCheckedIds = null) {
+      const checkedSet = preserveCheckedIds
+        ? new Set(preserveCheckedIds)
+        : new Set(state.members.map((m) => m.id));
       $("rosterPicker").innerHTML = state.members
-        .map((m) => `<label class="check-item"><input type="checkbox" class="member-check" value="${m.id}" checked /><span>${m.name}</span></label>`)
+        .map((m) => {
+          const checked = checkedSet.has(m.id) ? " checked" : "";
+          return `<label class="check-item"><input type="checkbox" class="member-check" value="${m.id}"${checked} /><span>${m.name}</span></label>`;
+        })
         .join("");
+      syncRosterCountsUI();
       updateSplitPreview();
       syncAdminControls();
     }
@@ -412,7 +479,13 @@
       }).join("");
     }
 
-    function renderAll() { renderKPIs(); renderTopupMembers(); renderMemberTable(); renderTxTable(); }
+    function renderAll() {
+      syncRosterCountsUI();
+      renderKPIs();
+      renderTopupMembers();
+      renderMemberTable();
+      renderTxTable();
+    }
 
     function buildLineStatement() {
       const lines = [`【籃球練球場地費對帳單｜${state.season}】`, `公積金總餘額：${$("kpiTotalBalance").textContent}`, "--- 成員餘額 ---"];
@@ -436,6 +509,50 @@
     $("splitDate").value = today;
     $("topupDate").value = today;
 
+    function openAddMemberDialog() {
+      if (!isAdmin) return;
+      $("newMemberName").value = "";
+      $("newMemberBalance").value = "0";
+      $("newMemberNote").value = "";
+      $("addMemberDialog").showModal();
+      $("newMemberName").focus();
+    }
+
+    $("btnAddMember").addEventListener("click", openAddMemberDialog);
+    $("btnAddMemberInline").addEventListener("click", openAddMemberDialog);
+    $("btnCancelAddMember").addEventListener("click", () => $("addMemberDialog").close());
+    $("addMemberForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const name = $("newMemberName").value.trim();
+      if (!name) { showToast("請輸入成員名稱"); return; }
+      const initBalance = Math.round(Number($("newMemberBalance").value) || 0);
+      const note = $("newMemberNote").value.trim();
+      const checkedIds = Array.from(document.querySelectorAll(".member-check:checked")).map((c) => c.value);
+      const newMember = { id: nextMemberId(), name, balance: initBalance };
+      state.members.push(newMember);
+      checkedIds.push(newMember.id);
+
+      if (initBalance !== 0) {
+        state.transactions.unshift({
+          id: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          type: "topup",
+          date: new Date().toISOString().slice(0, 10),
+          memberId: newMember.id,
+          memberName: newMember.name,
+          amount: initBalance,
+          note: note || "新增成員初始餘額"
+        });
+      }
+
+      saveState();
+      renderRosterPicker(checkedIds);
+      renderAll();
+      $("topupMember").value = newMember.id;
+      $("addMemberDialog").close();
+      showToast(`已新增成員「${name}」（共 ${state.members.length} 人）`);
+    });
+
     $("btnToggleAdmin").addEventListener("click", () => {
       if (isAdmin) { isAdmin = false; syncAdminUI(); showToast("已鎖定檢視模式"); return; }
       const input = prompt("請輸入工程模式密碼：");
@@ -455,6 +572,7 @@
 
     $("btnRenameRoster").addEventListener("click", () => {
       if (!isAdmin) return;
+      syncRosterCountsUI();
       $("renameTextarea").value = state.members.map((m) => m.name).join("\n");
       $("renameDialog").showModal();
     });
@@ -464,12 +582,27 @@
       if (!isAdmin) return;
       const names = $("renameTextarea").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
       if (!names.length) return;
-      state.members = names.map((name, i) => ({
-        id: state.members[i]?.id || `m${String(i + 1).padStart(2, "0")}`,
-        name,
-        balance: Number(state.members[i]?.balance) || 0
-      }));
-      saveState(); renderRosterPicker(); renderAll(); $("renameDialog").close();
+      const checkedIds = Array.from(document.querySelectorAll(".member-check:checked")).map((c) => c.value);
+      const oldMembers = state.members;
+      const usedIds = new Set();
+      state.members = names.map((name, i) => {
+        const existing = oldMembers[i];
+        const id = existing?.id || (() => {
+          let n = i + 1;
+          while (usedIds.has(`m${String(n).padStart(2, "0")}`) || oldMembers.some((m) => m.id === `m${String(n).padStart(2, "0")}`)) n += 1;
+          return `m${String(n).padStart(2, "0")}`;
+        })();
+        usedIds.add(id);
+        return {
+          id,
+          name,
+          balance: Number(existing?.balance) || 0
+        };
+      });
+      saveState();
+      renderRosterPicker(checkedIds);
+      renderAll();
+      $("renameDialog").close();
       showToast(`已更新 ${names.length} 位成員名稱`);
     });
 
