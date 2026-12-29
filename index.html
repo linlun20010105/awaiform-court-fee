@@ -50,10 +50,11 @@
     }
     .badge-viewer { background: #f3f4f6; color: #374151; }
     .badge-admin { background: #dcfce7; color: #065f46; }
-    .admin-only { display: none; }
+    body:not(.is-admin) .admin-only,
+    body:not(.is-admin) .admin-only-block { display: none !important; }
     body.is-admin .admin-only { display: inline-flex; }
     body.is-admin .admin-only-block { display: block; }
-    .admin-only-block { display: none; }
+    body.is-admin .grid-2.admin-only-block { display: grid; }
     .kpi-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px; margin-bottom: 18px;
@@ -314,12 +315,19 @@
       showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
     }
 
+    function syncAdminControls() {
+      const locked = !isAdmin;
+      document.querySelectorAll("#splitForm input, #splitForm select, #splitForm button, #topupForm input, #topupForm select, #topupForm button")
+        .forEach((el) => { el.disabled = locked; });
+    }
+
     function syncAdminUI() {
       document.body.classList.toggle("is-admin", isAdmin);
       $("modeBadge").textContent = isAdmin ? "工程模式（可編輯）" : "檢視模式（唯讀）";
       $("modeBadge").className = `badge ${isAdmin ? "badge-admin" : "badge-viewer"}`;
       $("btnToggleAdmin").textContent = isAdmin ? "鎖定檢視模式" : "解鎖工程模式";
       renderAll();
+      syncAdminControls();
     }
 
     function renderRosterPicker() {
@@ -327,6 +335,7 @@
         .map((m) => `<label class="check-item"><input type="checkbox" class="member-check" value="${m.id}" checked /><span>${m.name}</span></label>`)
         .join("");
       updateSplitPreview();
+      syncAdminControls();
     }
 
     function updateSplitPreview() {
@@ -482,8 +491,8 @@
       finally { e.target.value = ""; }
     });
 
-    $("btnSelectAll").addEventListener("click", () => { document.querySelectorAll(".member-check").forEach((c) => (c.checked = true)); updateSplitPreview(); });
-    $("btnClearAll").addEventListener("click", () => { document.querySelectorAll(".member-check").forEach((c) => (c.checked = false)); updateSplitPreview(); });
+    $("btnSelectAll").addEventListener("click", () => { if (!isAdmin) return; document.querySelectorAll(".member-check").forEach((c) => (c.checked = true)); updateSplitPreview(); });
+    $("btnClearAll").addEventListener("click", () => { if (!isAdmin) return; document.querySelectorAll(".member-check").forEach((c) => (c.checked = false)); updateSplitPreview(); });
     $("rosterPicker").addEventListener("change", updateSplitPreview);
     $("splitAmount").addEventListener("input", updateSplitPreview);
     $("splitMode").addEventListener("change", updateSplitPreview);
